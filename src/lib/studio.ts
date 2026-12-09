@@ -1,0 +1,34 @@
+export const studioTools = [
+  {id:'summary',symbol:'▤',icon:'book',title:'Sammanfattning',description:'Få en överblick i chatten',prompt:'Sammanfatta mina valda källor. Börja med en kort helhetsbild, gruppera centrala begrepp och samband tematiskt och avsluta med fem saker att kunna. Beakta underlaget från varje vald fil; ange källa och sida vid dokumentbaserade påståenden. Redovisa luckor och undvik upprepningar.'},
+  {id:'mindmap',symbol:'⌘',icon:'map',title:'Mindmap',description:'Se kopplingar mellan idéer',prompt:'Skapa en pedagogisk mindmap av mina valda källor i ett mermaid-kodblock. Använd ett tydligt huvudämne, tematiska grenar och korta etiketter. Förklara de viktigaste sambanden och ange källor med sidnummer utanför diagrammet. Skilj belagda samband från egen tolkning.'},
+  {id:'flashcards',symbol:'▣',icon:'cards',title:'Flashcards',description:'Frågor och svar i chatten',prompt:'Skapa 12 flashcards för aktiv återkallning från mina valda källor. Fördela dem över de centrala ämnena i tillgängligt underlag. Använd tabellen Fråga | Kort svar | Källa och sida. En tydlig kunskap per kort, med både begrepp, tillämpning och vanliga missförstånd. Svaren ska kunna kontrolleras mot källorna.'},
+  {id:'quiz',symbol:'?',icon:'quiz',title:'Quiz',description:'Träna en fråga i taget',prompt:'Starta ett interaktivt quiz utifrån mina valda källor. Börja med en enda diagnostisk fråga och invänta mitt svar; avslöja inte facit eller ledande källutdrag i förväg. Ge sedan kort återkoppling med motivering och källa, följt av nästa fråga. Anpassa svårigheten och variera ämnen mellan källorna över flera turer.'},
+  {id:'guide',symbol:'☷',icon:'book',title:'Studieguide',description:'Bygg en plan för ämnet',prompt:'Skapa en studieguide över samtliga mina valda källor. Utgå från varje fils tillgängliga utdrag och gruppera överlappande innehåll tematiskt. Inkludera lärandemål, förkunskaper, centrala begrepp och metoder, en motiverad studieordning, vanliga fallgropar, övningar med förväntad färdighet och en checklista för självtest. Koppla varje del till fil och sida. Ange antaganden om nivå och tidsåtgång. Redovisa saknat eller ofullständigt underlag; påstå inte att alla sidor har lästs.'},
+  {id:'table',symbol:'▦',icon:'grid',title:'Datatabell',description:'Jämför begrepp sida vid sida',prompt:'Jämför centrala begrepp, metoder eller resultat i mina valda källor i en tydlig tabell. Välj meningsfulla kolumner, använd konsekventa enheter och ange källa och sida per rad. Markera uppgifter som saknas som Ej angivet; fyll inte luckor med gissningar. Avsluta med de viktigaste skillnaderna och begränsningarna.'},
+] as const
+export type StudioToolId = typeof studioTools[number]['id']
+export type StudioOptions={detail:'brief'|'detailed';count:number;quizMode:'interactive'|'withAnswers'|'withoutAnswers';days:number;goal:'exam'|'general'}
+export const defaultStudioOptions:StudioOptions={detail:'brief',count:12,quizMode:'interactive',days:7,goal:'exam'}
+export function parseStudioOptions(value:unknown):StudioOptions{ // Inställningar och instruktioner för studieverktyg
+ if(value===undefined)return {...defaultStudioOptions}
+ if(!value || typeof value!=='object' || Array.isArray(value))throw new Error('Ogiltiga Studio-inställningar.')
+ const result={...defaultStudioOptions,...value} as StudioOptions
+ if(!['brief','detailed'].includes(result.detail)||!Number.isInteger(result.count)||result.count<4||result.count>40||!['interactive','withAnswers','withoutAnswers'].includes(result.quizMode)||!Number.isInteger(result.days)||result.days<1||result.days>60||!['exam','general'].includes(result.goal))throw new Error('Kontrollera Studio-valen: 4–40 frågor eller kort och 1–60 dagar.')
+ return {detail:result.detail,count:result.count,quizMode:result.quizMode,days:result.days,goal:result.goal}
+}
+export function studioPrompt(id:StudioToolId,options:StudioOptions=defaultStudioOptions):string{
+ const value=parseStudioOptions(options)
+ let prompt=studioTool(id)?.prompt??''
+ if(id==='flashcards')prompt=prompt.replace('Skapa 12 flashcards',`Skapa ${value.count} flashcards`)
+ if(id==='quiz' && value.quizMode!=='interactive')prompt=`Skapa ett övningsquiz med ${value.count} frågor utifrån mina valda källor. Variera begrepp, tillämpning och resonemang. Numrera frågorna och ange poäng eller svårighetsgrad när det hjälper. `+(value.quizMode==='withAnswers'?'Visa först samtliga frågor utan svar. Lägg sedan facit i en separat avslutande del med kort motivering och källa för varje svar.':'Visa endast frågor, utan facit, lösningssteg, ledtrådar eller avslöjande källutdrag. Lägg neutrala källhänvisningar efter frågorna när de finns. Vänta med svar tills jag ber om dem.')
+ if(id==='guide')prompt+=` Målet är ${value.goal==='exam'?'förberedelse inför prov eller tenta':'allmän förståelse och långsiktigt lärande'}. Gör en plan för exakt ${value.days} dagar, med dagliga mål, aktiviteter, repetition och självtest. Ange uppskattad tid per dag som ett antagande. Fördela belastningen rimligt och prioritera när tiden är knapp. Hitta inte på provdatum eller garantera godkänt resultat.`
+ if(['summary','mindmap','guide','table'].includes(id))prompt+=value.detail==='brief'?' Omfattning: enkelt, kortfattat och tydligt. Prioritera kärnan, förklara fackord kort och undvik onödiga sidospår.':' Omfattning: utförligt, nyanserat och täckande inom det tillgängliga underlaget. Förklara samband, relevanta undantag, exempel och begränsningar. Håll en tydlig struktur utan upprepningar.'
+ if(id==='mindmap')prompt+=value.detail==='brief'?' Använd högst sex huvudgrenar och högst två nivåer under roten.':' Gruppera en större mindmap i tydliga tematiska huvudgrenar med undergrenar och korta etiketter. Prioritera läsbarhet framför täta korsande samband.'
+ if(id==='mindmap')prompt+=' Använd korta nodetiketter utan bokstavliga radbrytningskoder. Skriv inte \\n i en etikett; använd mellanrum eller separata undergrenar.'
+ return prompt
+}
+export function studioTool(id:unknown){return studioTools.find(tool=>tool.id===id)}
+export function wantsSourceOverview(question:string,id?:unknown){
+  return Boolean(studioTool(id)) || /studieguide|sammanfatta|sammanfattning|mindmap|flashcards|alla (?:mina |valda )?(?:källor|filer|dokument)/i.test(question)
+}
+export const STUDIO_GUIDANCE='När källor är valda: använd endast de faktiskt tillgängliga utdragen för dokumentpåståenden. Underlaget är ett urval, inte en fullständig läsning av alla PDF-sidor. Beakta varje representerad fil och gruppera överlappningar. Citera vid relevanta påståenden, aldrig en fil enbart för att den är markerad. Redovisa filer som saknar underlag och lämna inte sken av full täckning. Skilj kompletterande kunskap från kursmaterialet. Utan valda källor: använd senaste samtalsämnet och allmän kunskap utan påhittade hänvisningar. Följ studentens uttryckliga önskemål om omfattning och format.'
