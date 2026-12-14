@@ -23,7 +23,7 @@ Vid den lokala verifieringen den 29 november 2026 rapporterades följande result
 * Produktionsbygget slutfördes.
 * Kontroll av exponerade nycklar godkändes.
 * Inga sårbarheter rapporterades av npm audit.
-* 
+
 
 Vissa tekniska varningar förekom men hindrade inte verifieringen.
 
