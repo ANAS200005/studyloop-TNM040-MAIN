@@ -33,7 +33,7 @@ Gränssnittet är utvecklat med React, TypeScript och Vite.
 * Schedule.tsx – schema och studieplanering.
 * Progress.tsx – studietid och statistik.
 * Settings.tsx – profil och inställningar.
-* 
+
 
 ### Komponenter (src/components)
 
