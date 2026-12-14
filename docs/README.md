@@ -12,7 +12,7 @@ StudyLoop är en studieplattform för universitetsstudenter. Syftet är att saml
 * Skapa sammanfattningar, quiz, flashcards och tankekartor.
 * Planera studiepass och följa sin studietid.
 * Hantera konto, profil och inställningar.
-* 
+
 
 ## Teknik
 
